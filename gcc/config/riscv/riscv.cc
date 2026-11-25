@@ -3300,6 +3300,18 @@ riscv_binary_cost (rtx x, int single_insns, int double_insns)
 
 /* Return the cost of sign- or zero-extending OP.  */
 
+/* Return true if a LEN-bit field at bit POS is one XCVSIMD element,
+   i.e. something cv.extract(u).b/.h can read directly.  */
+
+static bool
+riscv_cv_simd_extract_field_p (rtx len, rtx pos)
+{
+  if (!CONST_INT_P (len) || !CONST_INT_P (pos))
+    return false;
+  HOST_WIDE_INT l = INTVAL (len), p = INTVAL (pos);
+  return (l == 8 || l == 16) && p % l == 0 && p + l <= 32;
+}
+
 static int
 riscv_extend_cost (rtx op, bool unsigned_p)
 {
@@ -3530,12 +3542,6 @@ riscv_rtx_costs (rtx x, machine_mode mode, int outer_code, int opno ATTRIBUTE_UN
       return false;
 
     case ZERO_EXTRACT:
-    /* XCVSIMD: an aligned byte/halfword extract is one cv.extract*/
-    if (TARGET_XCVSIMD && !TARGET_64BIT && outer_code == SET && CONST_INT_P (XEXP (x, 1)) && CONST_INT_P (XEXP (x, 2)) && (INTVAL (XEXP (x, 1)) == 8 || INTVAL (XEXP (x, 1)) == 16) && INTVAL (XEXP (x, 2)) % INTVAL (XEXP (x, 1)) == 0) {
-      *total = COSTS_N_INSNS (1);
-      return true;
-    }
-
       /* This is an SImode shift.  */
       if (outer_code == SET
 	  && CONST_INT_P (XEXP (x, 1))
@@ -3556,12 +3562,20 @@ riscv_rtx_costs (rtx x, machine_mode mode, int outer_code, int opno ATTRIBUTE_UN
 	}
       gcc_fallthrough ();
     case SIGN_EXTRACT:
-  /* an aligned byte/halfword extract is one cv.extract */
-  if (TARGET_XCVSIMD && !TARGET_64BIT && outer_code == SET && CONST_INT_P (XEXP (x, 1)) && CONST_INT_P (XEXP (x, 2)) && (INTVAL (XEXP (x, 1)) == 8 || INTVAL (XEXP (x, 1)) == 16) && INTVAL (XEXP (x, 2)) % INTVAL (XEXP (x, 1)) == 0)
-  {
-  *total = COSTS_N_INSNS (1);
-  return true;
-  }
+      if (TARGET_XTHEADBB && outer_code == SET
+	  && CONST_INT_P (XEXP (x, 1))
+	  && CONST_INT_P (XEXP (x, 2)))
+	{
+	  *total = COSTS_N_INSNS (SINGLE_SHIFT_COST);
+	  return true;
+	}
+      /* An aligned byte or halfword field is a single cv.extract(u).  */
+      if (TARGET_XCVSIMD && !TARGET_64BIT && outer_code == SET
+	  && riscv_cv_simd_extract_field_p (XEXP (x, 1), XEXP (x, 2)))
+	{
+	  *total = COSTS_N_INSNS (1);
+	  return true;
+	}
       return false;
 
     case ASHIFT:
