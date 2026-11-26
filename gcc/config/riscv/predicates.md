@@ -721,6 +721,13 @@
          && type == SYMBOL_PCREL);
 })
 
+;; Immediate shift amount for XCVSIMD .sci shifts: 0 .. element bits - 1.
+;; MODE is the element mode (QImode or HImode).
+(define_predicate "cv_simd_shift_imm_operand"
+  (and (match_code "const_int")
+       (match_test "IN_RANGE (INTVAL (op), 0,
+			      GET_MODE_BITSIZE (as_a <scalar_int_mode> (mode)) - 1)")))
+
 (define_predicate "cv_simd_dot_operand"
   (ior (match_operand 0 "register_operand")
     (and (match_code "const_vector")

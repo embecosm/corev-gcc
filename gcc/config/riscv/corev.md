@@ -905,7 +905,7 @@
 (define_insn "riscv_cv_ashrv2hi"
   	[(set (match_operand:V2HI 0 "register_operand" "=r")
         (ashiftrt:V2HI (match_operand:V2HI 1 "register_operand" "r")
-            (match_operand:HI 2 "immediate_operand" "i")))]
+            (match_operand:HI 2 "cv_simd_shift_imm_operand" "i")))]
   	"TARGET_XCVSIMD && !TARGET_64BIT"
   	"cv.sra.sci.h\t%0,%1,%2"
   	[(set_attr "type" "arith")
@@ -915,7 +915,7 @@
 (define_insn "riscv_cv_ashrv4qi"
   	[(set (match_operand:V4QI 0 "register_operand" "=r")
         (ashiftrt:V4QI (match_operand:V4QI 1 "register_operand" "r")
-            (match_operand:QI 2 "immediate_operand" "i")))]
+            (match_operand:QI 2 "cv_simd_shift_imm_operand" "i")))]
   	"TARGET_XCVSIMD && !TARGET_64BIT"
   	"cv.sra.sci.b\t%0,%1,%2"
   	[(set_attr "type" "arith")
@@ -924,7 +924,7 @@
 (define_insn "riscv_cv_lshrv2hi"
   	[(set (match_operand:V2HI 0 "register_operand" "=r")
         (lshiftrt:V2HI (match_operand:V2HI 1 "register_operand" "r")
-        	(match_operand:HI 2 "immediate_operand" "i")))]
+        	(match_operand:HI 2 "cv_simd_shift_imm_operand" "i")))]
   	"TARGET_XCVSIMD && !TARGET_64BIT"
   	"cv.srl.sci.h\t%0,%1,%2"
   	[(set_attr "type" "arith")
@@ -933,7 +933,7 @@
 (define_insn "riscv_cv_lshrv4qi"
   	[(set (match_operand:V4QI 0 "register_operand" "=r")
         (lshiftrt:V4QI (match_operand:V4QI 1 "register_operand" "r")
-            (match_operand:QI 2 "immediate_operand" "i")))]
+            (match_operand:QI 2 "cv_simd_shift_imm_operand" "i")))]
   	"TARGET_XCVSIMD && !TARGET_64BIT"
   	"cv.srl.sci.b\t%0,%1,%2"
   	[(set_attr "type" "arith")
@@ -942,7 +942,7 @@
 (define_insn "riscv_cv_ashlv2hi"
   	[(set (match_operand:V2HI 0 "register_operand" "=r")
         (ashift:V2HI (match_operand:V2HI 1 "register_operand" "r")
-        	(match_operand:HI 2 "immediate_operand" "i")))]
+        	(match_operand:HI 2 "cv_simd_shift_imm_operand" "i")))]
   	"TARGET_XCVSIMD && !TARGET_64BIT"
   	"cv.sll.sci.h\t%0,%1,%2"
   	[(set_attr "type" "arith")
@@ -951,7 +951,7 @@
 (define_insn "riscv_cv_ashlv4qi"
   	[(set (match_operand:V4QI 0 "register_operand" "=r")
         (ashift:V4QI (match_operand:V4QI 1 "register_operand" "r")
-            (match_operand:QI 2 "immediate_operand" "i")))]
+            (match_operand:QI 2 "cv_simd_shift_imm_operand" "i")))]
   	"TARGET_XCVSIMD && !TARGET_64BIT"
   	"cv.sll.sci.b\t%0,%1,%2"
   	[(set_attr "type" "arith")
