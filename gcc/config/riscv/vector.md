@@ -1070,7 +1070,7 @@
   /* For whole register move, we transform the pattern into the format
      that excludes the clobber of scratch register.
 
-     We include clobber of a scalar scratch register which is going to bedefine_expand "mov<mo
+     We include clobber of a scalar scratch register which is going to be
      used for emit of vsetvl instruction after reload_completed since we
      need vsetvl instruction to set VL/VTYPE global status for fractional
      vector load/store.
