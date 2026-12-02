@@ -1876,6 +1876,15 @@ riscv_const_insns (rtx x)
 	      }
 	  }
 
+	/* An XCVSIMD vector is a 32-bit GPR value: cost it as the
+	   equivalent SImode integer.  */
+	if (TARGET_XCVSIMD && !TARGET_VECTOR && !TARGET_64BIT
+	    && (GET_MODE (x) == V4QImode || GET_MODE (x) == V2HImode))
+	  {
+	    rtx imm = simplify_subreg (SImode, x, GET_MODE (x), 0);
+	    return imm ? riscv_const_insns (imm) : 0;
+	  }
+
 	/* TODO: We may support more const vector in the future.  */
 	return x == CONST0_RTX (GET_MODE (x)) ? 1 : 0;
       }

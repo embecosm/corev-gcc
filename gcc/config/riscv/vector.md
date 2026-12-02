@@ -1293,11 +1293,36 @@
 	(match_operand:VLS_AVL_IMM 1 "general_operand"))]
   "TARGET_VECTOR || (TARGET_XCVSIMD && (<MODE>mode == V4QImode || <MODE>mode == V2HImode))"
 {
-	if (TARGET_XCVSIMD && !TARGET_VECTOR && (<MODE>mode == V4QImode || <MODE>mode == V2HImode))
+  if (TARGET_XCVSIMD && !TARGET_VECTOR
+      && (<MODE>mode == V4QImode || <MODE>mode == V2HImode))
+    {
+      /* A 32-bit XCVSIMD vector is just a GPR, so build constants as the
+	 equivalent SImode integer.  Emit the final copy with emit_insn:
+	 emit_move_insn would turn a move into (subreg:SI (reg:V4QI)) back
+	 into a V4QI constant move and recurse.  */
+      if (CONST_VECTOR_P (operands[1]))
 	{
-		emit_insn (gen_rtx_SET (operands[0], operands[1]));
-		DONE;
+	  rtx imm = simplify_gen_subreg (SImode, operands[1], <MODE>mode, 0);
+	  if (can_create_pseudo_p ())
+	    {
+	      rtx tmp = gen_reg_rtx (SImode);
+	      riscv_emit_move (tmp, imm);
+	      emit_insn (gen_rtx_SET (operands[0],
+				      gen_lowpart (<MODE>mode, tmp)));
+	      DONE;
+	    }
+	  if (REG_P (operands[0]) && HARD_REGISTER_P (operands[0]))
+	    {
+	      riscv_emit_move (gen_rtx_REG (SImode, REGNO (operands[0])), imm);
+	      DONE;
+	    }
 	}
+      if (MEM_P (operands[0]) && can_create_pseudo_p ()
+	  && !register_operand (operands[1], <MODE>mode))
+	operands[1] = force_reg (<MODE>mode, operands[1]);
+      emit_insn (gen_rtx_SET (operands[0], operands[1]));
+      DONE;
+    }
   if (riscv_vector::legitimize_move (operands[0], &operands[1]))
     DONE;
 })

@@ -1092,8 +1092,10 @@
 
 (define_insn "*movv4qi_xcvsimd"
 	[(set (match_operand:V4QI 0 "nonimmediate_operand" "=r, r, m")
-		(match_operand:V4QI 1 "general_operand" "r, m, r"))]
-	"TARGET_XCVSIMD && !TARGET_VECTOR"
+		(match_operand:V4QI 1 "nonimmediate_operand" "r, m, r"))]
+	"TARGET_XCVSIMD && !TARGET_VECTOR
+	 && (register_operand (operands[0], V4QImode)
+	     || register_operand (operands[1], V4QImode))"
 	"@
 	mv\t%0,%1
 	lw\t%0,%1
@@ -1103,8 +1105,10 @@
 
 (define_insn "*movv2hi_xcvsimd"
 	[(set (match_operand:V2HI 0 "nonimmediate_operand" "=r, r, m")
-		(match_operand:V2HI 1 "general_operand" "r, m, r"))]
-	"TARGET_XCVSIMD && !TARGET_VECTOR"
+		(match_operand:V2HI 1 "nonimmediate_operand" "r, m, r"))]
+	"TARGET_XCVSIMD && !TARGET_VECTOR
+	 && (register_operand (operands[0], V2HImode)
+	     || register_operand (operands[1], V2HImode))"
 	"@
 	mv\t%0,%1
 	lw\t%0,%1
